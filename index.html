@@ -190,7 +190,7 @@
 
         function classLatin(label) {
             const raw = String(label || "").trim();
-            return /^kelas/i.test(raw) ? raw : "Kelas " + raw;
+            return "Kelas " + raw.replace(/^kelas\s*/i, "");
         }
 
         function jenjangOf(student) {
@@ -341,7 +341,16 @@
             const used = new Set(), pending = [], subjCols = [], diagItems = [];
             starts.forEach(ci => {
                 let end = ci;
-                while (end + 1 < width && !isBoundary(end + 1)) end++;
+                const subHere = subIdx >= 0 ? norm(txt(subIdx, ci)) : "";
+                // Judul tanpa sub-judul (mis. "Ujian Lisan …") = satu kolom saja, walau judul mapel berikutnya bergeser ke kanan
+                if (!(subIdx >= 0 && !subHere)) {
+                    while (end + 1 < width && !isBoundary(end + 1)) {
+                        const nextSub = subIdx >= 0 ? norm(txt(subIdx, end + 1)) : "";
+                        if (/^(jumlah|total|ranking|peringkat|rank)\b/.test(nextSub)) break; // kolom rekap santri, bukan bagian mapel
+                        if (nextSub && nextSub === subHere) break;                           // urutan sub-judul mulai lagi (mapel baru)
+                        end++;
+                    }
+                }
                 const raw = txt(subjIdx, ci);
                 const res = resolveSubjectHeader(raw);
                 const { col, sub } = pickValueCol(ci, end);
@@ -487,6 +496,8 @@
             set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
         };
 
+        // Link leger bawaan. Ganti setiap semester (mis. leger Genap); browser wali kelas otomatis ikut beralih.
+        const DEFAULT_SHEET_URL = "https://docs.google.com/spreadsheets/d/1mM3JkyG3RiII8egRjSgE8hBEE26q_48pl9A5hFBa5f0/edit?usp=sharing";
         const CONFIG_VERSION = 2; // naikkan jika isian bawaan semester/tanggal diganti
 
         const DEFAULT_CONFIG = {
@@ -766,7 +777,17 @@
                 }
                 return { ...DEFAULT_CONFIG, ...saved, v: CONFIG_VERSION };
             });
-            const [sheetUrl, setSheetUrl] = useState(() => LS.get("raporMBS.sheetUrl", ""));
+            const [sheetUrl, setSheetUrl] = useState(() => {
+                // Jika link bawaan di file berubah (semester baru), pakai link baru walau wali pernah menempel link lain
+                const seenDefault = LS.get("raporMBS.sheetDefault", null);
+                const saved = LS.get("raporMBS.sheetUrl", "");
+                LS.set("raporMBS.sheetDefault", DEFAULT_SHEET_URL);
+                if (seenDefault !== DEFAULT_SHEET_URL || !saved) {
+                    if (saved !== DEFAULT_SHEET_URL) LS.set("raporMBS.cache", {});
+                    return DEFAULT_SHEET_URL;
+                }
+                return saved;
+            });
             const [cache, setCache] = useState(() => LS.get("raporMBS.cache", { students: [], extras: [], loadedAt: null }));
             const [selectedClass, setSelectedClass] = useState(() => LS.get("raporMBS.class", ""));
             const [selectedStudentId, setSelectedStudentId] = useState("");
