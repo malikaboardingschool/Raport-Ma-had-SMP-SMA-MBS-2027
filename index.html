@@ -249,6 +249,7 @@
             if (n.includes("suluk") || n.includes("kelakuan") || n.includes("karakter") || n.includes("sikap")) return "suluk";
             if (n.includes("nazhafah") || n.includes("nadhofah") || n.includes("nadhafah") || n.includes("nazafah") || n.includes("kebersihan")) return "nazhafah";
             if (n.includes("muraqabah") || n.includes("muroqobah") || n.includes("muwazhabah") || n.includes("muwadhobah") || n.includes("disiplin") || n.includes("kerajinan")) return "muraqabah";
+            if (/^(absensi|absen|kehadiran|ketidakhadiran|presensi|kepribadian)\b/.test(n) || n === "الغياب" || n === "الشخصية") return "ignore";
             if (n.includes("jumlah") || n.includes("total") || n.includes("rata") || n.includes("ranking") || n.includes("peringkat") || n.includes("keterangan") || n.includes("catatan") || n.includes("kelamin") || n === "l p" || n === "jk") return "ignore";
             return null;
         }
@@ -305,6 +306,16 @@
                 }
             });
             const nameCol = Number(Object.keys(meta).find(ci => meta[ci] === "nameLatin"));
+            // Sakit/Izin/Alpa & Karakter/Kebersihan/Kedisiplinan boleh ditulis di baris sub-judul (di bawah judul gabungan "Absensi"/"Kepribadian")
+            const SUB_META = ["sakit", "izin", "alpa", "suluk", "nazhafah", "muraqabah"];
+            if (rows[H + 1] && !txt(H + 1, nameCol)) {
+                for (let ci = 0; ci < width; ci++) {
+                    const nh = norm(txt(H + 1, ci));
+                    // "Akhlak" di bawah judul Kepribadian = Karakter & Akhlak (bukan mapel Akhlaq, yang judulnya di baris atas)
+                    const f = classifyMetaHeader(nh) || (/^akhla[kq]\b/.test(nh) ? "suluk" : null);
+                    if (SUB_META.includes(f) && !meta[ci]) meta[ci] = f;
+                }
+            }
 
             // 2) Baris judul mapel: baris "Nama" itu sendiri atau baris di atasnya (pilih yang paling banyak mapel dikenali)
             const countSubjects = (r) => { let c = 0; for (let ci = 0; ci < width; ci++) { const t = txt(r, ci); if (t && !meta[ci] && resolveSubjectHeader(t).candidates) c++; } return c; };
@@ -315,7 +326,12 @@
             if (subjIdx === H - 1) subIdx = H;
             else if (rows[H + 1] && !txt(H + 1, nameCol) && (rows[H + 1] || []).some((c, ci) => !meta[ci] && String(c ?? "").trim() && cellNumber(c) === null)) subIdx = H + 1;
             const dataStart = Math.max(H, subIdx) + 1;
-            const dataRows = rows.slice(dataStart).filter(r => r && txt(rows.indexOf(r), nameCol));
+            // Data santri berhenti di baris rekap ("Rata-Rata", "Jumlah", "Total") — catatan/keterangan di bawahnya diabaikan
+            let dataEnd = rows.length;
+            for (let r = dataStart; r < rows.length; r++) {
+                if (/^(rata|jumlah|total|nilai rata)/.test(norm(txt(r, nameCol)))) { dataEnd = r; break; }
+            }
+            const dataRows = rows.slice(dataStart, dataEnd).filter(r => r && txt(rows.indexOf(r), nameCol));
 
             // 4) Rentang kolom tiap mapel (judul gabungan) dan kolom nilai yang dipakai
             const starts = [];
@@ -498,7 +514,7 @@
 
         // Link leger bawaan. Ganti setiap semester (mis. leger Genap); browser wali kelas otomatis ikut beralih.
         const DEFAULT_SHEET_URL = "https://docs.google.com/spreadsheets/d/1mM3JkyG3RiII8egRjSgE8hBEE26q_48pl9A5hFBa5f0/edit?usp=sharing";
-        const CONFIG_VERSION = 3; // naikkan jika isian bawaan semester/tanggal diganti
+        const CONFIG_VERSION = 4; // naikkan jika isian bawaan semester/tanggal diganti
 
         const DEFAULT_CONFIG = {
             mahadName: "معهد التربية الإسلامية ماليك",
@@ -506,7 +522,7 @@
             semesterLatin: "Ganjil",
             academicYear: "٢٠٢٦ - ٢٠٢٧ مـ",
             headmasterSMP: "الأستاذ  عبد الحليم",
-            headmasterSMPGelar: "",
+            headmasterSMPGelar: "M.Pd.",
             headmasterSMA: "الأستاذ عبد الحليم",
             headmasterSMAGelar: "S.S.I.",
             waliMap: {},
@@ -782,6 +798,7 @@
                     // Nama Kepala SMA baru diisi di versi 3: pakai bawaan bila sebelumnya kosong
                     delete saved.headmasterSMA; delete saved.headmasterSMAGelar;
                 }
+                if ((saved.v || 0) < 4 && !String(saved.headmasterSMPGelar || "").trim()) delete saved.headmasterSMPGelar;
                 return { ...DEFAULT_CONFIG, ...saved, v: CONFIG_VERSION };
             });
             const [sheetUrl, setSheetUrl] = useState(() => {
