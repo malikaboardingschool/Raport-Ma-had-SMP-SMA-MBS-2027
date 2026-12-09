@@ -514,14 +514,14 @@
 
         // Link leger bawaan. Ganti setiap semester (mis. leger Genap); browser wali kelas otomatis ikut beralih.
         const DEFAULT_SHEET_URL = "https://docs.google.com/spreadsheets/d/1mM3JkyG3RiII8egRjSgE8hBEE26q_48pl9A5hFBa5f0/edit?usp=sharing";
-        const CONFIG_VERSION = 4; // naikkan jika isian bawaan semester/tanggal diganti
+        const CONFIG_VERSION = 5; // naikkan jika isian bawaan semester/tanggal diganti
 
         const DEFAULT_CONFIG = {
             mahadName: "معهد التربية الإسلامية ماليك",
             semester: "الأول",
             semesterLatin: "Ganjil",
             academicYear: "٢٠٢٦ - ٢٠٢٧ مـ",
-            headmasterSMP: "الأستاذ  عبد الحليم",
+            headmasterSMP: "الأستاذ محمد رحمن بوديمان",
             headmasterSMPGelar: "M.Pd.",
             headmasterSMA: "الأستاذ عبد الحليم",
             headmasterSMAGelar: "S.S.I.",
@@ -799,6 +799,10 @@
                     delete saved.headmasterSMA; delete saved.headmasterSMAGelar;
                 }
                 if ((saved.v || 0) < 4 && !String(saved.headmasterSMPGelar || "").trim()) delete saved.headmasterSMPGelar;
+                if ((saved.v || 0) < 5) {
+                    // Kepala SMP & SMA diperbarui: timpa nama/gelar lama yang tersimpan di browser
+                    ["headmasterSMP", "headmasterSMPGelar", "headmasterSMA", "headmasterSMAGelar"].forEach(k => delete saved[k]);
+                }
                 return { ...DEFAULT_CONFIG, ...saved, v: CONFIG_VERSION };
             });
             const [sheetUrl, setSheetUrl] = useState(() => {
