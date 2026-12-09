@@ -498,7 +498,7 @@
 
         // Link leger bawaan. Ganti setiap semester (mis. leger Genap); browser wali kelas otomatis ikut beralih.
         const DEFAULT_SHEET_URL = "https://docs.google.com/spreadsheets/d/1mM3JkyG3RiII8egRjSgE8hBEE26q_48pl9A5hFBa5f0/edit?usp=sharing";
-        const CONFIG_VERSION = 2; // naikkan jika isian bawaan semester/tanggal diganti
+        const CONFIG_VERSION = 3; // naikkan jika isian bawaan semester/tanggal diganti
 
         const DEFAULT_CONFIG = {
             mahadName: "معهد التربية الإسلامية ماليك",
@@ -506,7 +506,9 @@
             semesterLatin: "Ganjil",
             academicYear: "٢٠٢٦ - ٢٠٢٧ مـ",
             headmasterSMP: "الأستاذ  عبد الحليم",
-            headmasterSMA: "",
+            headmasterSMPGelar: "",
+            headmasterSMA: "الأستاذ عبد الحليم",
+            headmasterSMAGelar: "S.S.I.",
             waliMap: {},
             classArabMap: {},
             placeDateGreg: "تنجرانج، ١٨ ديسمبر ٢٠٢٦ مـ",
@@ -596,6 +598,7 @@
                        : waliDef ? { ar: waliDef.ar, gelar: waliDef.gelar }
                        : student.wali ? { ar: student.wali, gelar: "" } : null;
             const headmaster = jenjang === "SMA" ? config.headmasterSMA : config.headmasterSMP;
+            const headmasterGelar = jenjang === "SMA" ? config.headmasterSMAGelar : config.headmasterSMPGelar;
             // Baris "Naik / Tidak Naik" (dan "Lulus / Tidak Lulus") hanya muncul di rapor semester Genap
             const promo = /genap/i.test(config.semesterLatin) ? promotionText(student.kelas) : null;
 
@@ -734,28 +737,28 @@
                                 <span className="trad-arabic text-[14px] print:text-[12px]">تحريرا في:</span> <span className="font-sans text-[11px] print:text-[10px]">{config.placeDateGreg} <span className="trad-arabic text-[14px] print:text-[12px]">/</span> {config.placeDateHijr}</span>
                             </div>
                             <div className="grid grid-cols-3 gap-2 text-center text-slate-800 leading-tight">
-                                <div>
+                                <div className="flex flex-col">
                                     <div className="mb-32 print:mb-[3cm] font-semibold text-slate-800">
                                         <span className="arabic-header font-bold text-[14px] print:text-[12px]">{jenjang === "SMA" ? "رئيس المدرسة العالية" : "رئيس المدرسة الثانوية"}</span>
                                         <span className="font-sans text-[12px] print:text-[10.5px]"> / Kepala {jenjang}</span>
                                     </div>
-                                    <div className="border-b border-slate-800 w-fit min-w-[11rem] max-w-full px-1 whitespace-nowrap mx-auto pb-1 text-emerald-950 arabic-text font-bold text-sm leading-tight print:text-xs print:min-w-[9rem]">{headmaster || " "}</div>
+                                    <div className="mt-auto border-b border-slate-800 w-fit min-w-[11rem] max-w-full px-1 whitespace-nowrap mx-auto pb-1 text-emerald-950 arabic-text font-bold text-sm leading-tight print:text-xs print:min-w-[9rem]">{headmaster ? (<><bdi>{headmaster.trim()}</bdi>{headmasterGelar && <>، <bdi dir="ltr" className="font-sans whitespace-nowrap leading-none">{headmasterGelar}</bdi></>}</>) : " "}</div>
                                 </div>
-                                <div>
+                                <div className="flex flex-col">
                                     <div className="mb-32 print:mb-[3cm] font-semibold text-slate-800">
                                         <span className="arabic-header font-bold text-[14px] print:text-[12px]">ولي الفصل</span>
                                         <span className="font-sans text-[12px] print:text-[10.5px]"> / Wali Kelas</span>
                                     </div>
-                                    <div className="border-b border-slate-800 w-fit min-w-[11rem] max-w-full px-1 whitespace-nowrap mx-auto pb-1 text-emerald-950 arabic-text font-bold text-sm leading-tight print:text-xs print:min-w-[9rem]">
+                                    <div className="mt-auto border-b border-slate-800 w-fit min-w-[11rem] max-w-full px-1 whitespace-nowrap mx-auto pb-1 text-emerald-950 arabic-text font-bold text-sm leading-tight print:text-xs print:min-w-[9rem]">
                                         {wali ? (<><bdi>{wali.ar}</bdi>{wali.gelar && <>، <bdi dir="ltr" className="font-sans whitespace-nowrap leading-none">{wali.gelar}</bdi></>}</>) : " "}
                                     </div>
                                 </div>
-                                <div>
+                                <div className="flex flex-col">
                                     <div className="mb-32 print:mb-[3cm] font-semibold text-slate-800">
                                         <span className="arabic-header font-bold text-[14px] print:text-[12px]">ولي الأمر</span>
                                         <span className="font-sans text-[12px] print:text-[10.5px]"> / Orang Tua</span>
                                     </div>
-                                    <div className="border-b border-dashed border-slate-400 w-36 mx-auto pb-1 print:w-32">&nbsp;</div>
+                                    <div className="mt-auto border-b border-dashed border-slate-400 w-36 mx-auto pb-1 print:w-32">&nbsp;</div>
                                 </div>
                             </div>
                         </div>
@@ -774,6 +777,10 @@
                 if ((saved.v || 0) < CONFIG_VERSION) {
                     // Pengaturan lama (rapor Genap 2025/2026): ganti semester, tahun ajaran & tanggal dengan isian Ganjil 2026/2027
                     ["semester", "semesterLatin", "academicYear", "placeDateGreg", "placeDateHijr"].forEach(k => delete saved[k]);
+                }
+                if ((saved.v || 0) < 3 && !String(saved.headmasterSMA || "").trim()) {
+                    // Nama Kepala SMA baru diisi di versi 3: pakai bawaan bila sebelumnya kosong
+                    delete saved.headmasterSMA; delete saved.headmasterSMAGelar;
                 }
                 return { ...DEFAULT_CONFIG, ...saved, v: CONFIG_VERSION };
             });
@@ -924,7 +931,7 @@
             const field = (label, key, extra = {}) => (
                 <div>
                     <label className="block font-bold text-slate-500 mb-0.5">{label}</label>
-                    <input type="text" value={config[key]} onChange={(e) => setConfig({ ...config, [key]: e.target.value })}
+                    <input type="text" value={config[key] ?? ""} onChange={(e) => setConfig({ ...config, [key]: e.target.value })}
                            className="w-full border border-slate-300 rounded-md px-2 py-1 font-medium text-slate-900 text-xs" {...extra} />
                 </div>
             );
@@ -1178,7 +1185,9 @@
 
                                         <div className="grid grid-cols-2 gap-2">
                                             {field("KEPALA SMP", "headmasterSMP", { dir: "rtl" })}
+                                            {field("GELAR KEPALA SMP", "headmasterSMPGelar", { placeholder: "mis. S.S.I." })}
                                             {field("KEPALA SMA", "headmasterSMA", { dir: "rtl" })}
+                                            {field("GELAR KEPALA SMA", "headmasterSMAGelar", { placeholder: "mis. S.S.I." })}
                                         </div>
                                         <div className="grid grid-cols-2 gap-2">
                                             {field("TANGGAL HIJRIAH", "placeDateHijr")}
