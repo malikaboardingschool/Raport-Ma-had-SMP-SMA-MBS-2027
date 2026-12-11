@@ -1559,12 +1559,12 @@
         // =====================================================================
         // RAPOR HOLISTIK — dibaca dari MBS Care
         // Isian (catatan wali kamar, wali kelas, guru halaqah) tetap diisi di MBS Care.
-        // Halaman ini hanya menampilkan & mencetak. Datanya tidak disimpan di file ini:
-        // pemakai masuk dengan akun MBS Care, dan MBS Care yang menentukan kelas mana
-        // yang boleh dibuka (wali kelas: kelasnya sendiri; pimpinan: semua kelas).
+        // Halaman ini hanya menampilkan & mencetak; datanya tidak disimpan di file ini.
+        // Tiap akun memakai kunci dari MBS Care (Profil Admin → Sistem Rapor Ma'had) yang
+        // dipasang admin lewat Kelola Akses dan tersimpan terenkripsi di blok ACCESS.
+        // Kunci kelas hanya membuka kelas itu; kunci admin membuka semua kelas.
         // =====================================================================
         const MBS_CARE = LS.get("raporMBS.mbsCareUrl", "https://mbs-care.vercel.app");
-        const KUNCI_TANDA = "raporMBS.mbsTanda";
         const hariIni = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
 
         async function mbsCare(path, tanda, opsi = {}) {
@@ -1581,59 +1581,9 @@
             return isi;
         }
 
-        function bacaTanda() {
-            try {
-                const t = JSON.parse(sessionStorage.getItem(KUNCI_TANDA) || "null");
-                return t && t.sampai > Date.now() ? t : null;
-            } catch { return null; }
-        }
-
-        function MasukMbsCare({ onMasuk }) {
-            const [nip, setNip] = useState("");
-            const [sandi, setSandi] = useState("");
-            const [busy, setBusy] = useState(false);
-            const [err, setErr] = useState("");
-            const kirim = async (e) => {
-                e.preventDefault();
-                setBusy(true); setErr("");
-                try {
-                    const h = await mbsCare("masuk", null, {
-                        method: "POST", headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ nip: nip.trim(), sandi })
-                    });
-                    const t = { tanda: h.tanda, nama: h.nama, sampai: Date.now() + (h.berlakuDetik - 60) * 1000 };
-                    sessionStorage.setItem(KUNCI_TANDA, JSON.stringify(t));
-                    onMasuk(t);
-                } catch (ex) { setErr(ex.message); }
-                finally { setBusy(false); }
-            };
-            return (
-                <form onSubmit={kirim} className="bg-white rounded-xl shadow-sm border border-slate-200 p-5 max-w-sm mx-auto space-y-3">
-                    <div className="text-center">
-                        <h2 className="font-bold text-slate-800">Rapor Holistik</h2>
-                        <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">Data rapor holistik tersimpan di MBS Care. Masuk dengan akun MBS Care Anda untuk membukanya.</p>
-                    </div>
-                    <div>
-                        <label className="block text-[10px] font-bold tracking-wider text-slate-400 mb-1 uppercase">NIP / Email MBS Care</label>
-                        <input value={nip} onChange={(e) => { setNip(e.target.value); setErr(""); }} autoComplete="username" required
-                               className="w-full bg-slate-50 border border-slate-300 rounded-lg py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                    </div>
-                    <div>
-                        <label className="block text-[10px] font-bold tracking-wider text-slate-400 mb-1 uppercase">Kata sandi MBS Care</label>
-                        <input type="password" value={sandi} onChange={(e) => { setSandi(e.target.value); setErr(""); }} autoComplete="current-password" required
-                               className="w-full bg-slate-50 border border-slate-300 rounded-lg py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                    </div>
-                    {err && <p className="text-xs text-red-600 font-semibold flex items-center gap-1"><AlertTriangle size={14} /> {err}</p>}
-                    <button type="submit" disabled={busy} className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2">
-                        <Lock size={16} /> {busy ? "Memeriksa..." : "Masuk"}
-                    </button>
-                    <p className="text-[10px] text-slate-400 text-center">Sama dengan akun yang dipakai di aplikasi MBS Care.</p>
-                </form>
-            );
-        }
-
         function RaporHolistik({ auth }) {
-            const [tanda, setTanda] = useState(bacaTanda);
+            const kunci = ((auth.data && auth.data.raporHolistik) || {})[auth.user] || "";
+            const tanda = kunci ? { tanda: kunci } : null;
             const [daftar, setDaftar] = useState(null);
             const [kelasId, setKelasId] = useState("");
             const [periode, setPeriode] = useState("");
@@ -1644,8 +1594,7 @@
             const [err, setErr] = useState("");
             const frame = React.useRef(null);
 
-            const keluar = () => { sessionStorage.removeItem(KUNCI_TANDA); setTanda(null); setDaftar(null); setHasil(null); };
-            const gagal = (ex) => { if (ex.status === 401) keluar(); setErr(ex.message); };
+            const gagal = (ex) => setErr(ex.message);
 
             useEffect(() => {
                 if (!tanda) return;
@@ -1656,7 +1605,7 @@
                     const cocok = d.kelas.find(k => classKey(k.nama) === classKey(auth.user)) || d.kelas[0];
                     setKelasId(cocok ? cocok.id : "");
                 }).catch(gagal);
-            }, [tanda]);
+            }, [kunci]);
 
             const muat = async (sid = "") => {
                 if (!kelasId) return;
@@ -1676,7 +1625,17 @@
             };
             const cetak = () => { const w = frame.current && frame.current.contentWindow; if (w) { w.focus(); w.print(); } };
 
-            if (!tanda) return <div className="max-w-7xl w-full mx-auto p-3 md:py-6"><MasukMbsCare onMasuk={setTanda} /></div>;
+            if (!tanda) return (
+                <div className="max-w-7xl w-full mx-auto p-3 md:py-6">
+                    <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 max-w-md mx-auto text-center text-sm text-slate-600 space-y-2">
+                        <KeyRound size={36} className="mx-auto text-slate-300" />
+                        <p className="font-semibold text-slate-800">Rapor Holistik belum tersambung ke MBS Care</p>
+                        {auth.user === ADMIN_USER
+                            ? <p className="text-xs leading-relaxed">Salin kunci dari MBS Care (Profil Admin → <b>Sistem Rapor Ma'had</b>), tempel di <b>Kelola Akses</b> pada tab Rapor Ma'had, lalu unggah index.html baru ke GitHub.</p>
+                            : <p className="text-xs leading-relaxed">Kunci untuk kelas {classLatin(auth.user)} belum dipasang. Hubungi admin rapor.</p>}
+                    </div>
+                </div>
+            );
 
             const kurang = hasil ? hasil.santri.filter(s => s.kekurangan.length) : [];
             return (
@@ -1686,9 +1645,8 @@
                             <div className="flex justify-between items-start gap-2">
                                 <div>
                                     <div className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">Terhubung ke MBS Care</div>
-                                    <div className="font-semibold text-slate-800">{tanda.nama}</div>
+                                    <div className="font-semibold text-slate-800">{auth.user === ADMIN_USER ? "Semua kelas" : `Kelas ${classLatin(auth.user)}`}</div>
                                 </div>
-                                <button onClick={keluar} className="text-[11px] font-semibold text-blue-600 hover:underline flex items-center gap-1"><LogOut size={12} /> Ganti akun</button>
                             </div>
                             {!daftar ? <p className="text-slate-500">{err ? "" : "Memuat daftar kelas..."}</p> : (<>
                                 <div>
@@ -1830,14 +1788,22 @@
         function AccessAdmin({ auth, triggerToast }) {
             const [open, setOpen] = useState(false);
             const [url, setUrl] = useState(auth.data.sheetUrl || "");
+            const [kunciRH, setKunciRH] = useState(auth.data.raporHolistik ? JSON.stringify(auth.data.raporHolistik) : "");
             const [pws, setPws] = useState({});
             const [busy, setBusy] = useState(false);
             const changed = Object.entries(pws).filter(([, v]) => v.trim());
             const generate = async () => {
                 if (!/docs\.google\.com\/spreadsheets/.test(url)) { triggerToast("Link leger harus link Google Sheets.", "error"); return; }
+                let raporHolistik;
+                if (kunciRH.trim()) {
+                    try { raporHolistik = JSON.parse(kunciRH.trim()); } catch { raporHolistik = null; }
+                    if (!raporHolistik || typeof raporHolistik !== "object" || !Object.values(raporHolistik).every(v => typeof v === "string")) {
+                        triggerToast("Kunci Rapor Holistik tidak valid. Salin ulang dari MBS Care.", "error"); return;
+                    }
+                }
                 setBusy(true);
                 try {
-                    const next = await rebuildAccess(auth.k, { ...auth.data, sheetUrl: url.trim() }, pws);
+                    const next = await rebuildAccess(auth.k, { ...auth.data, sheetUrl: url.trim(), raporHolistik }, pws);
                     const src = await (await fetch(location.href.split("#")[0], { cache: "no-store" })).text();
                     const re = /\/\*ACCESS-START\*\/[\s\S]*?\/\*ACCESS-END\*\//;
                     if (!re.test(src)) throw new Error("Blok akses tidak ditemukan di file.");
@@ -1870,6 +1836,13 @@
                                 <input type="url" value={url} onChange={(e) => setUrl(e.target.value)}
                                        className="w-full border border-slate-300 rounded-md px-2 py-1 text-slate-900 text-xs" />
                                 <p className="text-[9.5px] text-slate-400 mt-0.5">Ganti di sini saat leger semester Genap sudah siap.</p>
+                            </div>
+                            <div>
+                                <label className="block font-bold text-slate-500 mb-0.5">KUNCI RAPOR HOLISTIK (dari MBS Care)</label>
+                                <textarea value={kunciRH} onChange={(e) => setKunciRH(e.target.value)} rows={3}
+                                          placeholder="Tempel dari MBS Care → Profil Admin → Sistem Rapor Ma'had"
+                                          className="w-full border border-slate-300 rounded-md px-2 py-1 text-slate-900 text-[10px] font-mono break-all" />
+                                <p className="text-[9.5px] text-slate-400 mt-0.5">{kunciRH.trim() ? "Terpasang. Ganti hanya bila MBS Care menerbitkan kunci baru." : "Belum terpasang: tab Rapor Holistik belum bisa dibuka."}</p>
                             </div>
                             <div>
                                 <div className="flex justify-between items-center mb-1">
