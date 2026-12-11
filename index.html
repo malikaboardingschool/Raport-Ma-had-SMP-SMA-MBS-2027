@@ -1019,6 +1019,8 @@
             const [loading, setLoading] = useState(false);
             const [printAll, setPrintAll] = useState(false);
             const [toast, setToast] = useState({ show: false, message: "", type: "success" });
+            const [mode, setMode] = useState(() => LS.get("raporMBS.mode", "mahad"));
+            const gantiMode = (m) => { setMode(m); LS.set("raporMBS.mode", m); };
 
             // Wali kelas hanya melihat santri kelasnya sendiri
             const allowed = (s) => isAdmin || classKey(s.kelas) === classKey(auth.user);
@@ -1257,7 +1259,20 @@
                         </div>
                     </header>
 
-                    <main className="flex-grow max-w-7xl w-full mx-auto p-3 md:py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 print:block print:p-0 print:m-0 print:max-w-none print:w-full">
+                    <nav className="bg-white border-b border-slate-200 no-print">
+                        <div className="max-w-7xl mx-auto px-3 flex gap-1">
+                            {[["mahad", "Rapor Ma'had"], ["holistik", "Rapor Holistik"]].map(([m, label]) => (
+                                <button key={m} onClick={() => gantiMode(m)}
+                                        className={`px-4 py-2.5 text-xs font-bold border-b-2 transition ${mode === m ? "border-blue-600 text-blue-700" : "border-transparent text-slate-500 hover:text-slate-800"}`}>
+                                    {label}
+                                </button>
+                            ))}
+                        </div>
+                    </nav>
+
+                    {mode === "holistik" && <RaporHolistik auth={auth} />}
+
+                    {mode === "mahad" && <main className="flex-grow max-w-7xl w-full mx-auto p-3 md:py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 print:block print:p-0 print:m-0 print:max-w-none print:w-full">
 
                         {/* Panel kiri */}
                         <div className="lg:col-span-4 space-y-3.5 no-print">
@@ -1526,7 +1541,7 @@
                                 </div>
                             )}
                         </div>
-                    </main>
+                    </main>}
 
                     <footer className="bg-slate-900 text-slate-400 text-xs py-4 px-6 border-t border-slate-800 text-center no-print mt-auto">
                         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-2">
@@ -1537,6 +1552,211 @@
                             </div>
                         </div>
                     </footer>
+                </div>
+            );
+        }
+
+        // =====================================================================
+        // RAPOR HOLISTIK — dibaca dari MBS Care
+        // Isian (catatan wali kamar, wali kelas, guru halaqah) tetap diisi di MBS Care.
+        // Halaman ini hanya menampilkan & mencetak. Datanya tidak disimpan di file ini:
+        // pemakai masuk dengan akun MBS Care, dan MBS Care yang menentukan kelas mana
+        // yang boleh dibuka (wali kelas: kelasnya sendiri; pimpinan: semua kelas).
+        // =====================================================================
+        const MBS_CARE = LS.get("raporMBS.mbsCareUrl", "https://mbs-care.vercel.app");
+        const KUNCI_TANDA = "raporMBS.mbsTanda";
+        const hariIni = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+
+        async function mbsCare(path, tanda, opsi = {}) {
+            let r;
+            try {
+                r = await fetch(MBS_CARE + "/api/rapor-holistik/" + path, {
+                    ...opsi,
+                    headers: { ...(opsi.headers || {}), ...(tanda ? { Authorization: "Bearer " + tanda } : {}) },
+                    cache: "no-store"
+                });
+            } catch { throw Object.assign(new Error("MBS Care tidak bisa dihubungi. Periksa koneksi internet."), { status: 0 }); }
+            const isi = await r.json().catch(() => ({}));
+            if (!r.ok) throw Object.assign(new Error(isi.pesan || `Gagal (HTTP ${r.status})`), { status: r.status });
+            return isi;
+        }
+
+        function bacaTanda() {
+            try {
+                const t = JSON.parse(sessionStorage.getItem(KUNCI_TANDA) || "null");
+                return t && t.sampai > Date.now() ? t : null;
+            } catch { return null; }
+        }
+
+        function MasukMbsCare({ onMasuk }) {
+            const [nip, setNip] = useState("");
+            const [sandi, setSandi] = useState("");
+            const [busy, setBusy] = useState(false);
+            const [err, setErr] = useState("");
+            const kirim = async (e) => {
+                e.preventDefault();
+                setBusy(true); setErr("");
+                try {
+                    const h = await mbsCare("masuk", null, {
+                        method: "POST", headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ nip: nip.trim(), sandi })
+                    });
+                    const t = { tanda: h.tanda, nama: h.nama, sampai: Date.now() + (h.berlakuDetik - 60) * 1000 };
+                    sessionStorage.setItem(KUNCI_TANDA, JSON.stringify(t));
+                    onMasuk(t);
+                } catch (ex) { setErr(ex.message); }
+                finally { setBusy(false); }
+            };
+            return (
+                <form onSubmit={kirim} className="bg-white rounded-xl shadow-sm border border-slate-200 p-5 max-w-sm mx-auto space-y-3">
+                    <div className="text-center">
+                        <h2 className="font-bold text-slate-800">Rapor Holistik</h2>
+                        <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">Data rapor holistik tersimpan di MBS Care. Masuk dengan akun MBS Care Anda untuk membukanya.</p>
+                    </div>
+                    <div>
+                        <label className="block text-[10px] font-bold tracking-wider text-slate-400 mb-1 uppercase">NIP / Email MBS Care</label>
+                        <input value={nip} onChange={(e) => { setNip(e.target.value); setErr(""); }} autoComplete="username" required
+                               className="w-full bg-slate-50 border border-slate-300 rounded-lg py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    </div>
+                    <div>
+                        <label className="block text-[10px] font-bold tracking-wider text-slate-400 mb-1 uppercase">Kata sandi MBS Care</label>
+                        <input type="password" value={sandi} onChange={(e) => { setSandi(e.target.value); setErr(""); }} autoComplete="current-password" required
+                               className="w-full bg-slate-50 border border-slate-300 rounded-lg py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    </div>
+                    {err && <p className="text-xs text-red-600 font-semibold flex items-center gap-1"><AlertTriangle size={14} /> {err}</p>}
+                    <button type="submit" disabled={busy} className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2">
+                        <Lock size={16} /> {busy ? "Memeriksa..." : "Masuk"}
+                    </button>
+                    <p className="text-[10px] text-slate-400 text-center">Sama dengan akun yang dipakai di aplikasi MBS Care.</p>
+                </form>
+            );
+        }
+
+        function RaporHolistik({ auth }) {
+            const [tanda, setTanda] = useState(bacaTanda);
+            const [daftar, setDaftar] = useState(null);
+            const [kelasId, setKelasId] = useState("");
+            const [periode, setPeriode] = useState("");
+            const [tanggal, setTanggal] = useState(hariIni);
+            const [santriId, setSantriId] = useState("");
+            const [hasil, setHasil] = useState(null);
+            const [busy, setBusy] = useState(false);
+            const [err, setErr] = useState("");
+            const frame = React.useRef(null);
+
+            const keluar = () => { sessionStorage.removeItem(KUNCI_TANDA); setTanda(null); setDaftar(null); setHasil(null); };
+            const gagal = (ex) => { if (ex.status === 401) keluar(); setErr(ex.message); };
+
+            useEffect(() => {
+                if (!tanda) return;
+                mbsCare("kelas", tanda.tanda).then((d) => {
+                    setDaftar(d);
+                    setPeriode(d.periodeAktif);
+                    // Wali kelas yang masuk sebagai kelasnya di situs ini langsung diarahkan ke kelas itu
+                    const cocok = d.kelas.find(k => classKey(k.nama) === classKey(auth.user)) || d.kelas[0];
+                    setKelasId(cocok ? cocok.id : "");
+                }).catch(gagal);
+            }, [tanda]);
+
+            const muat = async (sid = "") => {
+                if (!kelasId) return;
+                setBusy(true); setErr(""); setSantriId(sid);
+                try {
+                    const q = new URLSearchParams({ kelasId, periode, tanggal, ...(sid ? { santriId: sid } : {}) });
+                    const d = await mbsCare("lembar?" + q, tanda.tanda);
+                    // Daftar santri sekelas dipertahankan saat yang dibuka hanya satu santri
+                    setHasil(h => sid && h && h.kelasId === kelasId ? { ...d, kelasId, semua: h.semua } : { ...d, kelasId, semua: d.santri });
+                } catch (ex) { gagal(ex); }
+                finally { setBusy(false); }
+            };
+
+            const ukur = () => {
+                const f = frame.current;
+                if (f && f.contentDocument) f.style.height = f.contentDocument.documentElement.scrollHeight + "px";
+            };
+            const cetak = () => { const w = frame.current && frame.current.contentWindow; if (w) { w.focus(); w.print(); } };
+
+            if (!tanda) return <div className="max-w-7xl w-full mx-auto p-3 md:py-6"><MasukMbsCare onMasuk={setTanda} /></div>;
+
+            const kurang = hasil ? hasil.santri.filter(s => s.kekurangan.length) : [];
+            return (
+                <div className="flex-grow max-w-7xl w-full mx-auto p-3 md:py-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+                    <div className="lg:col-span-4 space-y-3.5">
+                        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-3 text-xs">
+                            <div className="flex justify-between items-start gap-2">
+                                <div>
+                                    <div className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">Terhubung ke MBS Care</div>
+                                    <div className="font-semibold text-slate-800">{tanda.nama}</div>
+                                </div>
+                                <button onClick={keluar} className="text-[11px] font-semibold text-blue-600 hover:underline flex items-center gap-1"><LogOut size={12} /> Ganti akun</button>
+                            </div>
+                            {!daftar ? <p className="text-slate-500">{err ? "" : "Memuat daftar kelas..."}</p> : (<>
+                                <div>
+                                    <label className="block font-bold text-slate-500 mb-0.5">KELAS</label>
+                                    <select value={kelasId} onChange={(e) => { setKelasId(e.target.value); setHasil(null); }} className="w-full border border-slate-300 rounded-md px-2 py-1.5 text-slate-900">
+                                        {daftar.kelas.map(k => <option key={k.id} value={k.id}>{k.nama} · {k.jumlah} santri</option>)}
+                                    </select>
+                                </div>
+                                <div className="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label className="block font-bold text-slate-500 mb-0.5">SEMESTER</label>
+                                        <select value={periode} onChange={(e) => { setPeriode(e.target.value); setHasil(null); }} className="w-full border border-slate-300 rounded-md px-2 py-1.5 text-slate-900">
+                                            {daftar.periode.map(p => <option key={p.kunci} value={p.kunci}>{p.label.replace("Semester ", "")}</option>)}
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label className="block font-bold text-slate-500 mb-0.5">TANGGAL RAPOR</label>
+                                        <input type="date" value={tanggal} onChange={(e) => setTanggal(e.target.value)} className="w-full border border-slate-300 rounded-md px-2 py-1 text-slate-900" />
+                                    </div>
+                                </div>
+                                <button onClick={() => muat("")} disabled={busy || !kelasId} className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white py-2 rounded-lg font-bold flex items-center justify-center gap-1.5">
+                                    <RefreshCw size={14} className={busy ? "animate-spin" : ""} /> {busy ? "Menyusun rapor..." : (hasil ? "Muat ulang" : "Tampilkan rapor kelas")}
+                                </button>
+                            </>)}
+                            {err && <p className="text-red-600 font-semibold flex items-center gap-1"><AlertTriangle size={14} /> {err}</p>}
+                        </div>
+
+                        {hasil && (
+                            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-3 text-xs">
+                                <div>
+                                    <label className="block font-bold text-slate-500 mb-0.5">SANTRI</label>
+                                    <select value={santriId} onChange={(e) => muat(e.target.value)} disabled={busy} className="w-full border border-slate-300 rounded-md px-2 py-1.5 text-slate-900">
+                                        <option value="">Semua santri ({hasil.semua.length})</option>
+                                        {hasil.semua.map(s => <option key={s.id} value={s.id}>{s.nama}{s.kekurangan.length ? " · draf" : ""}</option>)}
+                                    </select>
+                                </div>
+                                <button onClick={cetak} className="w-full bg-slate-800 hover:bg-slate-900 text-white py-2 rounded-lg font-bold flex items-center justify-center gap-1.5">
+                                    <Printer size={14} /> {santriId ? "Cetak rapor ini" : `Cetak ${hasil.santri.length} rapor`}
+                                </button>
+                                {kurang.length > 0 ? (
+                                    <details className="bg-orange-50 border border-orange-200 rounded-lg p-2.5 text-orange-800">
+                                        <summary className="font-semibold cursor-pointer">{kurang.length} dari {hasil.santri.length} rapor masih bertanda DRAF</summary>
+                                        <ul className="mt-2 space-y-1.5 max-h-72 overflow-y-auto pr-1">
+                                            {kurang.map(s => (
+                                                <li key={s.id}><b>{s.nama}</b>: {s.kekurangan.map(k => `${k.bagian} (${k.pengisi})`).join("; ")}</li>
+                                            ))}
+                                        </ul>
+                                        <p className="mt-2 text-[10.5px]">Lengkapi lewat MBS Care, lalu klik Muat ulang.</p>
+                                    </details>
+                                ) : (
+                                    <p className="text-green-700 font-semibold flex items-center gap-1"><CheckCircle2 size={14} /> Semua data rapor lengkap.</p>
+                                )}
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="lg:col-span-8">
+                        {hasil ? (
+                            <iframe ref={frame} srcDoc={hasil.html} title="Rapor Holistik" onLoad={() => { ukur(); setTimeout(ukur, 800); }}
+                                    className="w-full rounded-2xl bg-slate-200 border-0 shadow-inner" style={{ minHeight: 400 }} />
+                        ) : (
+                            <div className="bg-white rounded-xl border border-slate-200 p-8 text-center text-slate-500">
+                                <FileText size={48} className="mb-3 mx-auto text-slate-300" />
+                                <p className="font-medium text-slate-600">Pilih kelas dan semester, lalu klik <b>Tampilkan rapor kelas</b>.</p>
+                                <p className="text-xs text-slate-400 mt-1">Nilai, akhlak, kedisiplinan, tahfizh, dan catatan wali dibaca langsung dari MBS Care.</p>
+                            </div>
+                        )}
+                    </div>
                 </div>
             );
         }
