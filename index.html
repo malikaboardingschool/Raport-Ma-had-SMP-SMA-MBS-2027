@@ -1579,16 +1579,21 @@
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-[10px] font-bold tracking-wider text-slate-400 mb-1 uppercase">Password</label>
+                                <label className="block text-[10px] font-bold tracking-wider text-slate-400 mb-1 uppercase">{user === ADMIN_USER ? "Password" : "Password (NIP)"}</label>
                                 <div className="relative">
                                     <input type={show ? "text" : "password"} value={pw} onChange={(e) => { setPw(e.target.value); setErr(""); }} autoFocus
-                                           autoComplete="current-password"
+                                           autoComplete="current-password" inputMode={user === ADMIN_USER ? "text" : "numeric"} placeholder={user === ADMIN_USER ? "" : "Ketik NIP Anda"}
                                            className="w-full bg-slate-50 border border-slate-300 rounded-lg py-2 pl-3 pr-16 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
                                     <button type="button" onClick={() => setShow(!show)} className="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-blue-600">
                                         {show ? "Sembunyi" : "Lihat"}
                                     </button>
                                 </div>
                             </div>
+                            {user !== ADMIN_USER && (
+                                <p className="text-[11px] text-blue-800 bg-blue-50 border border-blue-100 rounded-lg px-3 py-2 leading-relaxed">
+                                    Password = <b>NIP</b> Anda, sama dengan <b>username</b> yang dipakai saat login <b>MBS Care</b>.
+                                </p>
+                            )}
                             {err && <p className="text-xs text-red-600 font-semibold flex items-center gap-1"><AlertTriangle size={14} /> {err}</p>}
                             <button type="submit" disabled={busy || !pw}
                                     className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition">
