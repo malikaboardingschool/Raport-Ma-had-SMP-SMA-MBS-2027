@@ -1593,6 +1593,15 @@
             const [busy, setBusy] = useState(false);
             const [err, setErr] = useState("");
             const frame = React.useRef(null);
+            // Rata-rata ATS isian wali kelas: hanya disimpan di peramban ini, per semester & kelas,
+            // lalu dititipkan ke MBS Care setiap kali rapor disusun (MBS Care tidak menyimpannya).
+            const kunciAts = `raporMBS.ats.${periode}.${kelasId}`;
+            const [ats, setAts] = useState({});
+            const [atsUbah, setAtsUbah] = useState(false);
+            const [tempel, setTempel] = useState("");
+            useEffect(() => { setAts(LS.get(kunciAts, {})); setAtsUbah(false); }, [kunciAts]);
+            const atsAngka = (v) => { const n = Number(String(v ?? "").trim().replace(",", ".")); return String(v ?? "").trim() !== "" && Number.isFinite(n) && n >= 0 && n <= 100 ? n : null; };
+            const atsBersih = (isi) => Object.fromEntries(Object.entries(isi).map(([id, v]) => [id, atsAngka(v)]).filter(([, n]) => n !== null));
 
             const gagal = (ex) => setErr(ex.message);
 
@@ -1607,11 +1616,12 @@
                 }).catch(gagal);
             }, [kunci]);
 
-            const muat = async (sid = "") => {
+            const muat = async (sid = "", isiAts = ats) => {
                 if (!kelasId) return;
                 setBusy(true); setErr(""); setSantriId(sid);
                 try {
-                    const q = new URLSearchParams({ kelasId, periode, tanggal, ...(sid ? { santriId: sid } : {}) });
+                    const titip = atsBersih(isiAts);
+                    const q = new URLSearchParams({ kelasId, periode, tanggal, ...(sid ? { santriId: sid } : {}), ...(Object.keys(titip).length ? { ats: JSON.stringify(titip) } : {}) });
                     const d = await mbsCare("lembar?" + q, tanda.tanda);
                     // Daftar santri sekelas dipertahankan saat yang dibuka hanya satu santri
                     setHasil(h => sid && h && h.kelasId === kelasId ? { ...d, kelasId, semua: h.semua } : { ...d, kelasId, semua: d.santri });
@@ -1622,6 +1632,25 @@
             const ukur = () => {
                 const f = frame.current;
                 if (f && f.contentDocument) f.style.height = f.contentDocument.documentElement.scrollHeight + "px";
+            };
+            const simpanAts = () => {
+                const bersih = atsBersih(ats);
+                LS.set(kunciAts, bersih);
+                setAts(bersih); setAtsUbah(false);
+                muat(santriId, bersih);
+            };
+            // Tempel dari Excel: satu santri per baris, "NIS<tab>nilai" (atau dipisah titik koma).
+            const terapkanTempel = () => {
+                const perNis = Object.fromEntries(((hasil && hasil.semua) || []).map(s => [String(s.nis).trim(), s.id]));
+                const baru = { ...ats }; let cocok = 0, lewat = 0;
+                tempel.split(/\r?\n/).forEach(baris => {
+                    const [nis, nilai] = baris.split(/\t|;/).map(x => x.trim());
+                    if (!nis) return;
+                    const id = perNis[nis];
+                    if (id && atsAngka(nilai) !== null) { baru[id] = nilai; cocok++; } else lewat++;
+                });
+                setAts(baru); setAtsUbah(true); setTempel("");
+                setErr(lewat ? `${cocok} nilai ATS terbaca, ${lewat} baris dilewati (NIS tidak ada di kelas ini atau nilai tidak 0–100).` : "");
             };
             const cetak = () => { const w = frame.current && frame.current.contentWindow; if (w) { w.focus(); w.print(); } };
 
@@ -1686,6 +1715,26 @@
                                 <button onClick={cetak} className="w-full bg-slate-800 hover:bg-slate-900 text-white py-2 rounded-lg font-bold flex items-center justify-center gap-1.5">
                                     <Printer size={14} /> {santriId ? "Cetak rapor ini" : `Cetak ${hasil.santri.length} rapor`}
                                 </button>
+                                <details className="bg-blue-50 border border-blue-200 rounded-lg p-2.5 text-slate-700" open={atsUbah || undefined}>
+                                    <summary className="font-semibold cursor-pointer text-blue-900">Nilai rata-rata ATS ({Object.keys(atsBersih(ats)).length}/{hasil.semua.length} diisi)</summary>
+                                    <p className="mt-1.5 text-[10.5px] text-slate-500 leading-relaxed">Kosongkan untuk memakai ATS dari Daftar Nilai Semester (angka abu-abu). Isian tersimpan di peramban ini saja, tidak di MBS Care.</p>
+                                    <div className="mt-2 space-y-1 max-h-72 overflow-y-auto pr-1">
+                                        {hasil.semua.map(s => (
+                                            <label key={s.id} className="flex items-center justify-between gap-2">
+                                                <span className="truncate">{s.nama}</span>
+                                                <input type="text" inputMode="decimal" value={ats[s.id] ?? ""} placeholder={s.atsDipakai == null ? "—" : String(s.atsDipakai).replace(".", ",")}
+                                                       onChange={(e) => { setAts(a => ({ ...a, [s.id]: e.target.value })); setAtsUbah(true); }}
+                                                       className={"w-16 shrink-0 border rounded px-1.5 py-0.5 text-right text-slate-900 " + (ats[s.id] && atsAngka(ats[s.id]) === null ? "border-red-400 bg-red-50" : "border-slate-300")} />
+                                            </label>
+                                        ))}
+                                    </div>
+                                    <textarea value={tempel} onChange={(e) => setTempel(e.target.value)} rows={2} placeholder={"Atau tempel dari Excel: kolom NIS dan nilai ATS"}
+                                              className="mt-2 w-full border border-slate-300 rounded px-1.5 py-1 text-[11px] text-slate-900" />
+                                    <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+                                        <button onClick={terapkanTempel} disabled={!tempel.trim()} className="border border-blue-300 text-blue-800 bg-white disabled:opacity-50 py-1.5 rounded-md font-semibold">Baca tempelan</button>
+                                        <button onClick={simpanAts} disabled={busy} className="bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white py-1.5 rounded-md font-bold">Simpan &amp; terapkan</button>
+                                    </div>
+                                </details>
                                 {kurang.length > 0 ? (
                                     <details className="bg-orange-50 border border-orange-200 rounded-lg p-2.5 text-orange-800">
                                         <summary className="font-semibold cursor-pointer">{kurang.length} dari {hasil.santri.length} rapor masih bertanda DRAF</summary>
