@@ -187,8 +187,8 @@
             "VIII.4":  { latin: "Ustadzah Hj. Tania Zainiyah, S.Pd.",         ar: "الأستاذة الحاجة تانيا زينية", gelar: "S.Pd." },
             "X.1":     { latin: "Ustadz. H. Syahroni, S.Pd.I",                ar: "الأستاذ الحاج شهراني", gelar: "S.Pd.I." },
             "X.2":     { latin: "Ustadz Abd. Halim, S.S.I",                   ar: "الأستاذ عبد الحليم", gelar: "S.S.I." },
-            "XI. IPS": { latin: "KH. Ahmad Baehaki, Lc.",                     ar: "كياهي الحاج أحمد بيهقي", gelar: "Lc." },
-            "XI. IPA": { latin: "Ustadz Mohammad Rahman Budiman, M.Pd",       ar: "الأستاذ محمد رحمن بوديمان", gelar: "M.Pd." }
+            "XI. IPA": { latin: "KH. Ahmad Baehaki, Lc.",                     ar: "كياهي الحاج أحمد بيهقي", gelar: "Lc." },
+            "XI. IPS": { latin: "Ustadz Mohammad Rahman Budiman, M.Pd",       ar: "الأستاذ محمد رحمن بوديمان", gelar: "M.Pd." }
         };
         const WALI_BY_KEY = Object.fromEntries(Object.entries(WALI_KELAS).map(([k, v]) => [classKey(k), v]));
         const defaultWali = (kelas) => WALI_BY_KEY[classKey(kelas)] || null;
@@ -522,7 +522,7 @@
         // Link leger disimpan terenkripsi: hanya bisa dibuka dengan password admin atau wali kelas.
         // Blok di bawah dibuat ulang lewat menu "Kelola Akses" (login admin). Jangan diedit manual.
         // =====================================================================
-        /*ACCESS-START*/const ACCESS = {"v":1,"iter":200000,"data":{"iv":"qYGrppma7Uinz6lH","ct":"BfHifvZFesJYndz3o0vZtchqIs7grzYPTDpLFoCGasIc+C72bDF3BqbWTr6SRGwe8XCi4jh4AuMgDLLs00Bjbid3dSX+kZO641hdJUu/zJOjOxIOMtkYqpQYhhACyGryert+u87HqJcL/ZzVl0Z80kCe7Z0l8BdP9nP2PM9e5BIuyZ9XOptPCOfLlEdmCVZIhG1GADeHOqGwVNZ3GvaljF0otKeB6wZwJgk/Jo+5XTh8CPsUUeKQ0wT0G5/oi4k3WcTG+P9U3P9Yr5i8+Dj7kfOqW2E/Pjy4SRtqp9hjMXQSrY/K/Yj18eg5do3glRCjyhgHmtGurUHvEGITU2qX/uHxICHabvrmWM+NTmriPBHUC1QnCyZ0H8pbCQkD33kQbIp/52czlLo+gYjk4Kcd1/MOIEJVmwewPx+T7QpYjRdvxPlGt3IIsR78VspUr9dw4BfEUxJ8NKwBzASUVbFY1SaFBgX6WHeZipMsb0aQrpYjbABN/lB6qRow50eMkcB7cg5Vzt8ZmdsKHmrTnuGN4RAtQUmJN3ENc9EOULtIeyM/eEfzQWSKkKTBblUhSJ/IOsi2OOVyx/KAnputxM3QJlm+kRn39Ea0DCnFfGAswUckziZ98iQwJoeSlI+2EtJ8/Z0TBQoFRCv5tFpxA96v4c+UjJ+Aql1+AqkBXgq51Sw3H+BI2FaNLolVrEUGDx6RXr9Jv13t6tblHHxVBu2AC0Xf9glwH183BqygB7/DiKZOKvTyclqF24KENEdQRnthkbEBOiPk/Hez2hELxQMdX1hz0Y3j/KZp9xn74aVSvG43KGY6Ugms2wsaAJDDA7pbLJyCjpXld6/Rq+19j7htECDqK9h/1q1CYe2cmWQmMgZcqCnB9JqnqReCcvYNLXpDCxenMtXlO6YE43mmVm55Y+1ECEVqRrnG7LhIJjqgFlmgmKkWbb+4LlT0Xc1DooksquzrCLajs3yJtMv1SzDX8mQ2D+DcjSXMiZDZyMiDcq3pdSPaPrpOURC7zt0RhbhTATcz6AzFgCekl2xHHLHgrfWTlOtqC2cJ8OzbcvTDuP6hzF7KxkZE8lEPLXplSkeKo9m3WdCW5Q3tuoJBbvMDdL5YRkZ6zz9SgWkb0Kpu4ItBQLZgHI0jagF5u5YnFKlAKRkbixWC8x/1FA7eR2i/hz6ureCqBd4ZaapFAd8M/s7sOJVV5eOypjWjHd2TW2iQyEmsfHxY+nNiytLC526dYiWo6ya0+FpjseXB/t4A727esC8O6ri9nPY/yaZ6ahmoWWs7gsiZMNJbAizmnQmSuGGfPVYe7LzmDEb6Tkb7Vp0hTbH6rc8k47lwZlhdqLLSfkhfcZ1gY7POFvzwCjic/Skak2LKW+ofFA=="},"users":{"admin":{"salt":"0Lc11wvHrgrHAJ2Io5SvlQ==","wk":{"iv":"5sqJ4eXHLWWcuWJO","ct":"lzftpoA+OeiVdGsVHQ/NptpnzEc8HbPdQxFNEsB69drutyaIo5/TkbCHkoRUAY7z"}},"VII.1":{"salt":"baw73cpUnephOQOf2330Sw==","wk":{"iv":"Lt7jOFv9AcGlERy0","ct":"YRoz49J6XLmv5QvintXXNkzYZRJrZWthMfwEL1W/d9tDhob40mv9cf40gH53bqsQ"}},"VII.2":{"salt":"vOdhrMsqw9U9JfuKxHAHmQ==","wk":{"iv":"BTylIZVSniqhqTc8","ct":"LzkAIYrXVBtWO8v+oCb/he55UmNtgve4izH4CiMM0Cyzbp7RcI8udwv/VCqC3+Nn"}},"VII.3":{"salt":"MmkUQx9GKh3dKPOQS/3Mgg==","wk":{"iv":"HoSnJUbp5dil9R2L","ct":"byB3lv3Y0PqFs0uLT21lLazcS+cBLrbSw5LWj2xQ0mbPmUi1U0RtOTjaaFCO4kzj"}},"VII.4":{"salt":"6Uw0E8yaKLBYw5lddRs1IA==","wk":{"iv":"d0qpdbF7IeGZquky","ct":"2sFwxEj9krWI776ahE+luyTaC0f2nFHzVz7fk74A74o/zEp4gNbpojEHFzA5QGyX"}},"VIII.1":{"salt":"3rnLmTNnft5vtrgJNlI+eA==","wk":{"iv":"7Mj5h8OhqtVy7wM0","ct":"O6f8PnBDJ5BJ27olt11qD+kpHPRfjibOFszoFouLhrut3AQiqAMRrMMNnnuI1uG4"}},"VIII.2":{"salt":"cLBEeWDPWh/t1zZ/P0t/hg==","wk":{"iv":"WM1D8MoPdUJZDF4t","ct":"UMGUrr2JC59+RNzfpnUFx5EI4W6UiYtB8l7RR+gsf/sKnW3nHVXWBtTIYItN/LQ2"}},"VIII.3":{"salt":"Fpglfmxr2X474UCzKwpZaA==","wk":{"iv":"TIaVEzuojkFOIHAO","ct":"DPWHpODqUOJdYfXSpeLXU23XN5wX7tCpVMrpbs4PQY8lEdrANx95DsC0KptVt++y"}},"VIII.4":{"salt":"x0f9eqSyDnC2WgoBfrohRw==","wk":{"iv":"Ndf1xhWY+KVQ75DQ","ct":"dsf8rR4Gg1cFsgoj+Zfb3l2ZzFeLElR7Jk1Wu/q5Ai1GML79QyXj/wwIk+MbEBu/"}},"X.1":{"salt":"qMW+XnqpbJG7Rl1F2gWm0w==","wk":{"iv":"FbHU+Q65Uj3jDNIE","ct":"GjD9u5hknYeafZHpirc3L3OIE0NHZIQakd4lHkyNT2wLSwZue3Bi1PqviOBG9PDE"}},"X.2":{"salt":"Ye1iBgWOwuvtM9McxsiJAA==","wk":{"iv":"h6uzwvHtVcyErSAk","ct":"r4eulW5ErT8R2/F7QNcYY060d7nk2fLmJaP/ChhIxux5/GrsoMO156fR8DCNlhnO"}},"XI. IPS":{"salt":"U4FTPMwFh3g9Cf3J9Sc4Ag==","wk":{"iv":"wHrrt/1/omcGrqlq","ct":"EsbW6ONFEz5t4638JdwIPFrkaGr1F8yMDevyBGv3x8CU8LNOW/BZxQkTDe7vbyN/"}},"XI. IPA":{"salt":"f5wilZxA/GmBf1DA/dNTOQ==","wk":{"iv":"+hz6bXvDI/86EgKB","ct":"vNNgHibdrzTufAgAFDjTtsfpf44n3aHAi9rTvII24aeabo7StPzhHGJspPbSY6Gc"}}}};/*ACCESS-END*/
+        /*ACCESS-START*/const ACCESS = {"v":1,"iter":200000,"data":{"iv":"5t8LsKRPLMWlIZ2j","ct":"QLq6xFKN40kLAkUpviJkILBfn98CHFROx+My/bMwwnjvTjGn/GNKy3IbDBZp4WD05iHVykdwIDamc6OCgM7fmtBxCN+4QNIM8mRWzrIEB16soc+NvE/HpJ0/BuYY9NBX4+9a0Udh4l1sYUVatnqUKE1agIt5wZxD6X847HoSFHp4LdM="},"users":{"admin":{"salt":"lzddbhiF5xWwd+3CP2fgHw==","wk":{"iv":"mtSVKRek7LFKLxuR","ct":"8yjz5q4M6ePm9q3rEBdPv+Tkc8rCyAwzWfzmTUuG1V7YNfDZoSlU3TZ0QAmwMuRo"}},"VII.1":{"salt":"qWRXsIh9/XAza6zYe/h4sQ==","wk":{"iv":"DLqNIiDYx0O8Alpd","ct":"NhX4tyqVLOP+ECRtdVXScnQE71Pj/KHFQOHlWgVT/gombR3y7OHMPRteTA4Bgjbh"}},"VII.2":{"salt":"ObB6kgv+w+BxnPQ2rLwjvA==","wk":{"iv":"g8JRpkJBeFBwSvpT","ct":"uOERQWLDW2X9F3MvPiXgIfFzY0HJIdJ07/+4ta0lLHIANnofAj0WBdRPbSg6xJzJ"}},"VII.3":{"salt":"PV3Wl+1yaOvjLZxu401hOg==","wk":{"iv":"5UlxWKcc6esvj9KV","ct":"kPJ00M0LYMcX14ahGIzyMUNbzoDyzjMcnKjZC7OTSM/Fq1sQ6A0z+qknygjK/uMn"}},"VII.4":{"salt":"2FqGu018CWmfqvZ1Bm3gKg==","wk":{"iv":"xF2kMK/dOplXVDHQ","ct":"iNjvCgEJypNx+CtmuF8wMZdnahQZYHuJprD8dBGUmSYREDQvnprojTNLgDvPpVzS"}},"VIII.1":{"salt":"RH5oCYPosdtor/9t4kipuA==","wk":{"iv":"ZflZcswOk10iHxu3","ct":"/Gq10sRGvrsJ+p3aSvEXTAeDWA3KjubPQopJhEo7RE73ZFjXgLp9H+Br0bbgCEQH"}},"VIII.2":{"salt":"yBwWwg0BkirsQ+EYqGtbCA==","wk":{"iv":"UguQN5U1bHaHrTu0","ct":"8wFMgpdtSU3AES0qtwNZGfzNTrp4eXOqRxScGL/gtWFNsv2P0HLCC8e+si48WDN8"}},"VIII.3":{"salt":"nXUGMHWgHA0GRKFBlSQEwg==","wk":{"iv":"vJ5eN9LvTkMmy9eH","ct":"Nos0HkgYBg46HwXexSPQdm7I8Iai5npYIs2WVdxq8U2FePUvvmXDurF5psHIbk++"}},"VIII.4":{"salt":"FwmvViGhLRNBFsX2TrVzkQ==","wk":{"iv":"9PyfjQaLEiTH796Z","ct":"NKJEGFlKlgKwQIgDea9IKj37NedpJ5l/3/DAx4WSl3F32xWKhsAz+cz6aKmA9msJ"}},"X.1":{"salt":"hyZ3Y2tBrfVIGJAjjZ3SOQ==","wk":{"iv":"jYx298bb50e+ow2y","ct":"t1mNYPwj1NMvbe8eNLtb9/6Qqj7Zj5Ajj3vVLv2MuzqahtCYS8bASbRtuuaxSllB"}},"X.2":{"salt":"VI6PSGYeK7zkoPQM2lj87w==","wk":{"iv":"KyVXBQn1Q70oSUOy","ct":"GQb6Sc8qhH3/cRy0OgacBfmPwSq5L3+LYM9QmPIdXxvgyU7YVDrd0WBE3s+lXUZj"}},"XI. IPA":{"salt":"4eB77LOfmucd/EF4/cz2CQ==","wk":{"iv":"L9sv8FgzLKnt+dZc","ct":"brMHaSJOquLXCRl/O9ma59p/kCdmlWAbFv02FpgHoOCNcKo64KcXSiQ/L4Iowz/U"}},"XI. IPS":{"salt":"5BJaGxhq/BYN/muELbX1sA==","wk":{"iv":"DlIkCgs4Yv6eSba8","ct":"8KqJ2upngzdHFRy86KQju93dtPl4YmzgRpbRGxFTQIHhfM6tYtU6PVIEKL3/qKjQ"}}}};/*ACCESS-END*/
 
         const ADMIN_USER = "admin";
         const ACCESS_USERS = [ADMIN_USER, ...Object.keys(WALI_KELAS)];
@@ -1019,8 +1019,6 @@
             const [loading, setLoading] = useState(false);
             const [printAll, setPrintAll] = useState(false);
             const [toast, setToast] = useState({ show: false, message: "", type: "success" });
-            const [mode, setMode] = useState(() => LS.get("raporMBS.mode", "mahad"));
-            const gantiMode = (m) => { setMode(m); LS.set("raporMBS.mode", m); };
 
             // Wali kelas hanya melihat santri kelasnya sendiri
             const allowed = (s) => isAdmin || classKey(s.kelas) === classKey(auth.user);
@@ -1259,20 +1257,7 @@
                         </div>
                     </header>
 
-                    <nav className="bg-white border-b border-slate-200 no-print">
-                        <div className="max-w-7xl mx-auto px-3 flex gap-1">
-                            {[["mahad", "Rapor Ma'had"], ["holistik", "Rapor Holistik"]].map(([m, label]) => (
-                                <button key={m} onClick={() => gantiMode(m)}
-                                        className={`px-4 py-2.5 text-xs font-bold border-b-2 transition ${mode === m ? "border-blue-600 text-blue-700" : "border-transparent text-slate-500 hover:text-slate-800"}`}>
-                                    {label}
-                                </button>
-                            ))}
-                        </div>
-                    </nav>
-
-                    {mode === "holistik" && <RaporHolistik auth={auth} />}
-
-                    {mode === "mahad" && <main className="flex-grow max-w-7xl w-full mx-auto p-3 md:py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 print:block print:p-0 print:m-0 print:max-w-none print:w-full">
+                    <main className="flex-grow max-w-7xl w-full mx-auto p-3 md:py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 print:block print:p-0 print:m-0 print:max-w-none print:w-full">
 
                         {/* Panel kiri */}
                         <div className="lg:col-span-4 space-y-3.5 no-print">
@@ -1541,7 +1526,7 @@
                                 </div>
                             )}
                         </div>
-                    </main>}
+                    </main>
 
                     <footer className="bg-slate-900 text-slate-400 text-xs py-4 px-6 border-t border-slate-800 text-center no-print mt-auto">
                         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-2">
@@ -1552,218 +1537,6 @@
                             </div>
                         </div>
                     </footer>
-                </div>
-            );
-        }
-
-        // =====================================================================
-        // RAPOR HOLISTIK — dibaca dari MBS Care
-        // Isian (catatan wali kamar, wali kelas, guru halaqah) tetap diisi di MBS Care.
-        // Halaman ini hanya menampilkan & mencetak; datanya tidak disimpan di file ini.
-        // Tiap akun memakai kunci dari MBS Care (Profil Admin → Sistem Rapor Ma'had) yang
-        // dipasang admin lewat Kelola Akses dan tersimpan terenkripsi di blok ACCESS.
-        // Kunci kelas hanya membuka kelas itu; kunci admin membuka semua kelas.
-        // =====================================================================
-        const MBS_CARE = LS.get("raporMBS.mbsCareUrl", "https://mbs-care.vercel.app");
-        const hariIni = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
-
-        async function mbsCare(path, tanda, opsi = {}) {
-            let r;
-            try {
-                r = await fetch(MBS_CARE + "/api/rapor-holistik/" + path, {
-                    ...opsi,
-                    headers: { ...(opsi.headers || {}), ...(tanda ? { Authorization: "Bearer " + tanda } : {}) },
-                    cache: "no-store"
-                });
-            } catch { throw Object.assign(new Error("MBS Care tidak bisa dihubungi. Periksa koneksi internet."), { status: 0 }); }
-            const isi = await r.json().catch(() => ({}));
-            if (!r.ok) throw Object.assign(new Error(isi.pesan || `Gagal (HTTP ${r.status})`), { status: r.status });
-            return isi;
-        }
-
-        function RaporHolistik({ auth }) {
-            const kunci = ((auth.data && auth.data.raporHolistik) || {})[auth.user] || "";
-            const tanda = kunci ? { tanda: kunci } : null;
-            const [daftar, setDaftar] = useState(null);
-            const [kelasId, setKelasId] = useState("");
-            const [periode, setPeriode] = useState("");
-            const [tanggal, setTanggal] = useState(hariIni);
-            const [santriId, setSantriId] = useState("");
-            const [hasil, setHasil] = useState(null);
-            const [busy, setBusy] = useState(false);
-            const [err, setErr] = useState("");
-            const frame = React.useRef(null);
-            // Rata-rata ATS isian wali kelas: hanya disimpan di peramban ini, per semester & kelas,
-            // lalu dititipkan ke MBS Care setiap kali rapor disusun (MBS Care tidak menyimpannya).
-            const kunciAts = `raporMBS.ats.${periode}.${kelasId}`;
-            const [ats, setAts] = useState({});
-            const [atsUbah, setAtsUbah] = useState(false);
-            const [tempel, setTempel] = useState("");
-            useEffect(() => { setAts(LS.get(kunciAts, {})); setAtsUbah(false); }, [kunciAts]);
-            const atsAngka = (v) => { const n = Number(String(v ?? "").trim().replace(",", ".")); return String(v ?? "").trim() !== "" && Number.isFinite(n) && n >= 0 && n <= 100 ? n : null; };
-            const atsBersih = (isi) => Object.fromEntries(Object.entries(isi).map(([id, v]) => [id, atsAngka(v)]).filter(([, n]) => n !== null));
-
-            const gagal = (ex) => setErr(ex.message);
-
-            useEffect(() => {
-                if (!tanda) return;
-                mbsCare("kelas", tanda.tanda).then((d) => {
-                    setDaftar(d);
-                    setPeriode(d.periodeAktif);
-                    // Wali kelas yang masuk sebagai kelasnya di situs ini langsung diarahkan ke kelas itu
-                    const cocok = d.kelas.find(k => classKey(k.nama) === classKey(auth.user)) || d.kelas[0];
-                    setKelasId(cocok ? cocok.id : "");
-                }).catch(gagal);
-            }, [kunci]);
-
-            const muat = async (sid = "", isiAts = ats) => {
-                if (!kelasId) return;
-                setBusy(true); setErr(""); setSantriId(sid);
-                try {
-                    const titip = atsBersih(isiAts);
-                    const q = new URLSearchParams({ kelasId, periode, tanggal, ...(sid ? { santriId: sid } : {}), ...(Object.keys(titip).length ? { ats: JSON.stringify(titip) } : {}) });
-                    const d = await mbsCare("lembar?" + q, tanda.tanda);
-                    // Daftar santri sekelas dipertahankan saat yang dibuka hanya satu santri
-                    setHasil(h => sid && h && h.kelasId === kelasId ? { ...d, kelasId, semua: h.semua } : { ...d, kelasId, semua: d.santri });
-                } catch (ex) { gagal(ex); }
-                finally { setBusy(false); }
-            };
-
-            const ukur = () => {
-                const f = frame.current;
-                if (f && f.contentDocument) f.style.height = f.contentDocument.documentElement.scrollHeight + "px";
-            };
-            const simpanAts = () => {
-                const bersih = atsBersih(ats);
-                LS.set(kunciAts, bersih);
-                setAts(bersih); setAtsUbah(false);
-                muat(santriId, bersih);
-            };
-            // Tempel dari Excel: satu santri per baris, "NIS<tab>nilai" (atau dipisah titik koma).
-            const terapkanTempel = () => {
-                const perNis = Object.fromEntries(((hasil && hasil.semua) || []).map(s => [String(s.nis).trim(), s.id]));
-                const baru = { ...ats }; let cocok = 0, lewat = 0;
-                tempel.split(/\r?\n/).forEach(baris => {
-                    const [nis, nilai] = baris.split(/\t|;/).map(x => x.trim());
-                    if (!nis) return;
-                    const id = perNis[nis];
-                    if (id && atsAngka(nilai) !== null) { baru[id] = nilai; cocok++; } else lewat++;
-                });
-                setAts(baru); setAtsUbah(true); setTempel("");
-                setErr(lewat ? `${cocok} nilai ATS terbaca, ${lewat} baris dilewati (NIS tidak ada di kelas ini atau nilai tidak 0–100).` : "");
-            };
-            const cetak = () => { const w = frame.current && frame.current.contentWindow; if (w) { w.focus(); w.print(); } };
-
-            if (!tanda) return (
-                <div className="max-w-7xl w-full mx-auto p-3 md:py-6">
-                    <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 max-w-md mx-auto text-center text-sm text-slate-600 space-y-2">
-                        <KeyRound size={36} className="mx-auto text-slate-300" />
-                        <p className="font-semibold text-slate-800">Rapor Holistik belum tersambung ke MBS Care</p>
-                        {auth.user === ADMIN_USER
-                            ? <p className="text-xs leading-relaxed">Salin kunci dari MBS Care (Profil Admin → <b>Sistem Rapor Ma'had</b>), tempel di <b>Kelola Akses</b> pada tab Rapor Ma'had, lalu unggah index.html baru ke GitHub.</p>
-                            : <p className="text-xs leading-relaxed">Kunci untuk kelas {classLatin(auth.user)} belum dipasang. Hubungi admin rapor.</p>}
-                    </div>
-                </div>
-            );
-
-            const kurang = hasil ? hasil.santri.filter(s => s.kekurangan.length) : [];
-            return (
-                <div className="flex-grow max-w-7xl w-full mx-auto p-3 md:py-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
-                    <div className="lg:col-span-4 space-y-3.5">
-                        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-3 text-xs">
-                            <div className="flex justify-between items-start gap-2">
-                                <div>
-                                    <div className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">Terhubung ke MBS Care</div>
-                                    <div className="font-semibold text-slate-800">{auth.user === ADMIN_USER ? "Semua kelas" : `Kelas ${classLatin(auth.user)}`}</div>
-                                </div>
-                            </div>
-                            {!daftar ? <p className="text-slate-500">{err ? "" : "Memuat daftar kelas..."}</p> : (<>
-                                <div>
-                                    <label className="block font-bold text-slate-500 mb-0.5">KELAS</label>
-                                    <select value={kelasId} onChange={(e) => { setKelasId(e.target.value); setHasil(null); }} className="w-full border border-slate-300 rounded-md px-2 py-1.5 text-slate-900">
-                                        {daftar.kelas.map(k => <option key={k.id} value={k.id}>{k.nama} · {k.jumlah} santri</option>)}
-                                    </select>
-                                </div>
-                                <div className="grid grid-cols-2 gap-2">
-                                    <div>
-                                        <label className="block font-bold text-slate-500 mb-0.5">SEMESTER</label>
-                                        <select value={periode} onChange={(e) => { setPeriode(e.target.value); setHasil(null); }} className="w-full border border-slate-300 rounded-md px-2 py-1.5 text-slate-900">
-                                            {daftar.periode.map(p => <option key={p.kunci} value={p.kunci}>{p.label.replace("Semester ", "")}</option>)}
-                                        </select>
-                                    </div>
-                                    <div>
-                                        <label className="block font-bold text-slate-500 mb-0.5">TANGGAL RAPOR</label>
-                                        <input type="date" value={tanggal} onChange={(e) => setTanggal(e.target.value)} className="w-full border border-slate-300 rounded-md px-2 py-1 text-slate-900" />
-                                    </div>
-                                </div>
-                                <button onClick={() => muat("")} disabled={busy || !kelasId} className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white py-2 rounded-lg font-bold flex items-center justify-center gap-1.5">
-                                    <RefreshCw size={14} className={busy ? "animate-spin" : ""} /> {busy ? "Menyusun rapor..." : (hasil ? "Muat ulang" : "Tampilkan rapor kelas")}
-                                </button>
-                            </>)}
-                            {err && <p className="text-red-600 font-semibold flex items-center gap-1"><AlertTriangle size={14} /> {err}</p>}
-                        </div>
-
-                        {hasil && (
-                            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-3 text-xs">
-                                <div>
-                                    <label className="block font-bold text-slate-500 mb-0.5">SANTRI</label>
-                                    <select value={santriId} onChange={(e) => muat(e.target.value)} disabled={busy} className="w-full border border-slate-300 rounded-md px-2 py-1.5 text-slate-900">
-                                        <option value="">Semua santri ({hasil.semua.length})</option>
-                                        {hasil.semua.map(s => <option key={s.id} value={s.id}>{s.nama}{s.kekurangan.length ? " · draf" : ""}</option>)}
-                                    </select>
-                                </div>
-                                <button onClick={cetak} className="w-full bg-slate-800 hover:bg-slate-900 text-white py-2 rounded-lg font-bold flex items-center justify-center gap-1.5">
-                                    <Printer size={14} /> {santriId ? "Cetak rapor ini" : `Cetak ${hasil.santri.length} rapor`}
-                                </button>
-                                <details className="bg-blue-50 border border-blue-200 rounded-lg p-2.5 text-slate-700" open={atsUbah || undefined}>
-                                    <summary className="font-semibold cursor-pointer text-blue-900">Nilai rata-rata ATS ({Object.keys(atsBersih(ats)).length}/{hasil.semua.length} diisi)</summary>
-                                    <p className="mt-1.5 text-[10.5px] text-slate-500 leading-relaxed">Kosongkan untuk memakai ATS dari Daftar Nilai Semester (angka abu-abu). Isian tersimpan di peramban ini saja, tidak di MBS Care.</p>
-                                    <div className="mt-2 space-y-1 max-h-72 overflow-y-auto pr-1">
-                                        {hasil.semua.map(s => (
-                                            <label key={s.id} className="flex items-center justify-between gap-2">
-                                                <span className="truncate">{s.nama}</span>
-                                                <input type="text" inputMode="decimal" value={ats[s.id] ?? ""} placeholder={s.atsDipakai == null ? "—" : String(s.atsDipakai).replace(".", ",")}
-                                                       onChange={(e) => { setAts(a => ({ ...a, [s.id]: e.target.value })); setAtsUbah(true); }}
-                                                       className={"w-16 shrink-0 border rounded px-1.5 py-0.5 text-right text-slate-900 " + (ats[s.id] && atsAngka(ats[s.id]) === null ? "border-red-400 bg-red-50" : "border-slate-300")} />
-                                            </label>
-                                        ))}
-                                    </div>
-                                    <textarea value={tempel} onChange={(e) => setTempel(e.target.value)} rows={2} placeholder={"Atau tempel dari Excel: kolom NIS dan nilai ATS"}
-                                              className="mt-2 w-full border border-slate-300 rounded px-1.5 py-1 text-[11px] text-slate-900" />
-                                    <div className="mt-1.5 grid grid-cols-2 gap-1.5">
-                                        <button onClick={terapkanTempel} disabled={!tempel.trim()} className="border border-blue-300 text-blue-800 bg-white disabled:opacity-50 py-1.5 rounded-md font-semibold">Baca tempelan</button>
-                                        <button onClick={simpanAts} disabled={busy} className="bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white py-1.5 rounded-md font-bold">Simpan &amp; terapkan</button>
-                                    </div>
-                                </details>
-                                {kurang.length > 0 ? (
-                                    <details className="bg-orange-50 border border-orange-200 rounded-lg p-2.5 text-orange-800">
-                                        <summary className="font-semibold cursor-pointer">{kurang.length} dari {hasil.santri.length} rapor masih bertanda DRAF</summary>
-                                        <ul className="mt-2 space-y-1.5 max-h-72 overflow-y-auto pr-1">
-                                            {kurang.map(s => (
-                                                <li key={s.id}><b>{s.nama}</b>: {s.kekurangan.map(k => `${k.bagian} (${k.pengisi})`).join("; ")}</li>
-                                            ))}
-                                        </ul>
-                                        <p className="mt-2 text-[10.5px]">Lengkapi lewat MBS Care, lalu klik Muat ulang.</p>
-                                    </details>
-                                ) : (
-                                    <p className="text-green-700 font-semibold flex items-center gap-1"><CheckCircle2 size={14} /> Semua data rapor lengkap.</p>
-                                )}
-                            </div>
-                        )}
-                    </div>
-
-                    <div className="lg:col-span-8">
-                        {hasil ? (
-                            <iframe ref={frame} srcDoc={hasil.html} title="Rapor Holistik" onLoad={() => { ukur(); setTimeout(ukur, 800); }}
-                                    className="w-full rounded-2xl bg-slate-200 border-0 shadow-inner" style={{ minHeight: 400 }} />
-                        ) : (
-                            <div className="bg-white rounded-xl border border-slate-200 p-8 text-center text-slate-500">
-                                <FileText size={48} className="mb-3 mx-auto text-slate-300" />
-                                <p className="font-medium text-slate-600">Pilih kelas dan semester, lalu klik <b>Tampilkan rapor kelas</b>.</p>
-                                <p className="text-xs text-slate-400 mt-1">Nilai, akhlak, kedisiplinan, tahfizh, dan catatan wali dibaca langsung dari MBS Care.</p>
-                            </div>
-                        )}
-                    </div>
                 </div>
             );
         }
@@ -1837,22 +1610,14 @@
         function AccessAdmin({ auth, triggerToast }) {
             const [open, setOpen] = useState(false);
             const [url, setUrl] = useState(auth.data.sheetUrl || "");
-            const [kunciRH, setKunciRH] = useState(auth.data.raporHolistik ? JSON.stringify(auth.data.raporHolistik) : "");
             const [pws, setPws] = useState({});
             const [busy, setBusy] = useState(false);
             const changed = Object.entries(pws).filter(([, v]) => v.trim());
             const generate = async () => {
                 if (!/docs\.google\.com\/spreadsheets/.test(url)) { triggerToast("Link leger harus link Google Sheets.", "error"); return; }
-                let raporHolistik;
-                if (kunciRH.trim()) {
-                    try { raporHolistik = JSON.parse(kunciRH.trim()); } catch { raporHolistik = null; }
-                    if (!raporHolistik || typeof raporHolistik !== "object" || !Object.values(raporHolistik).every(v => typeof v === "string")) {
-                        triggerToast("Kunci Rapor Holistik tidak valid. Salin ulang dari MBS Care.", "error"); return;
-                    }
-                }
                 setBusy(true);
                 try {
-                    const next = await rebuildAccess(auth.k, { ...auth.data, sheetUrl: url.trim(), raporHolistik }, pws);
+                    const next = await rebuildAccess(auth.k, { ...auth.data, sheetUrl: url.trim() }, pws);
                     const src = await (await fetch(location.href.split("#")[0], { cache: "no-store" })).text();
                     const re = /\/\*ACCESS-START\*\/[\s\S]*?\/\*ACCESS-END\*\//;
                     if (!re.test(src)) throw new Error("Blok akses tidak ditemukan di file.");
@@ -1885,13 +1650,6 @@
                                 <input type="url" value={url} onChange={(e) => setUrl(e.target.value)}
                                        className="w-full border border-slate-300 rounded-md px-2 py-1 text-slate-900 text-xs" />
                                 <p className="text-[9.5px] text-slate-400 mt-0.5">Ganti di sini saat leger semester Genap sudah siap.</p>
-                            </div>
-                            <div>
-                                <label className="block font-bold text-slate-500 mb-0.5">KUNCI RAPOR HOLISTIK (dari MBS Care)</label>
-                                <textarea value={kunciRH} onChange={(e) => setKunciRH(e.target.value)} rows={3}
-                                          placeholder="Tempel dari MBS Care → Profil Admin → Sistem Rapor Ma'had"
-                                          className="w-full border border-slate-300 rounded-md px-2 py-1 text-slate-900 text-[10px] font-mono break-all" />
-                                <p className="text-[9.5px] text-slate-400 mt-0.5">{kunciRH.trim() ? "Terpasang. Ganti hanya bila MBS Care menerbitkan kunci baru." : "Belum terpasang: tab Rapor Holistik belum bisa dibuka."}</p>
                             </div>
                             <div>
                                 <div className="flex justify-between items-center mb-1">
